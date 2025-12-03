@@ -1,0 +1,9 @@
+## Interface: 110207
+## Title: PurchaseMany
+## Notes: Adds buttons to vendor items for bulk purchasing (5, 10, 20 items)
+## Author: Nairyana
+## Version: 1.0.0
+## SavedVariables: PurchaseManyDB
+
+PurchaseMany.lua
+
