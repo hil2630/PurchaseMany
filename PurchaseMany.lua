@@ -220,6 +220,67 @@ local function HideQuantityFrame()
     end
 end
 
+-- Create Options Panel for Interface Options
+local function CreateOptionsPanel()
+    local panel = CreateFrame("Frame")
+    panel.name = "PurchaseMany"
+    
+    -- Title
+    local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetText("|cFF4080FFPurchaseMany|r")
+    
+    -- Version
+    local version = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    version:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
+    version:SetText("Version 1.0.0")
+    version:SetTextColor(0.5, 0.5, 0.5)
+    
+    -- Description
+    local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    desc:SetPoint("TOPLEFT", version, "BOTTOMLEFT", 0, -16)
+    desc:SetWidth(500)
+    desc:SetJustifyH("LEFT")
+    desc:SetText("Bulk purchase items from vendors with ease!\n\n" ..
+        "|cFFFFFF00How to use:|r\n" ..
+        "1. Open any vendor\n" ..
+        "2. Select the quantity you want (1, 5, 10, or 20) from the panel\n" ..
+        "3. Right-click any item to purchase that quantity\n\n" ..
+        "|cFFFFFF00Note:|r The quantity resets to 1 each time you open a vendor to prevent accidental bulk purchases.")
+    
+    -- Icon display
+    local iconFrame = CreateFrame("Frame", nil, panel)
+    iconFrame:SetSize(64, 64)
+    iconFrame:SetPoint("TOPRIGHT", -32, -16)
+    
+    local icon = iconFrame:CreateTexture(nil, "ARTWORK")
+    icon:SetAllPoints()
+    icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_02")
+    
+    local iconBorder = iconFrame:CreateTexture(nil, "OVERLAY")
+    iconBorder:SetPoint("TOPLEFT", -4, 4)
+    iconBorder:SetPoint("BOTTOMRIGHT", 4, -4)
+    iconBorder:SetColorTexture(0.4, 0.4, 0.4, 0.5)
+    iconBorder:SetDrawLayer("OVERLAY", -1)
+    
+    -- Credits
+    local credits = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    credits:SetPoint("BOTTOMLEFT", 16, 16)
+    credits:SetText("Created by Nairyana")
+    credits:SetTextColor(0.6, 0.6, 0.6)
+    
+    -- Register with the new Settings API (11.0+)
+    if Settings and Settings.RegisterCanvasLayoutCategory then
+        local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+        Settings.RegisterAddOnCategory(category)
+    else
+        -- Fallback for older API
+        InterfaceOptions_AddCategory(panel)
+    end
+    
+    return panel
+end
+
 -- Event frame
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
@@ -229,7 +290,8 @@ eventFrame:RegisterEvent("MERCHANT_CLOSED")
 eventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" and arg1 == addonName then
         LoadSavedVars()
-        print("|cFF00FF00PurchaseMany|r loaded! Right-click items at vendors to buy in bulk.")
+        CreateOptionsPanel()
+        print("|cFF4080FFPurchaseMany|r loaded! Right-click items at vendors to buy in bulk.")
         
     elseif event == "MERCHANT_SHOW" then
         -- Small delay to ensure MerchantFrame is ready
@@ -242,3 +304,15 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1)
         HideQuantityFrame()
     end
 end)
+
+-- Slash command to open options
+SLASH_PURCHASEMANY1 = "/purchasemany"
+SLASH_PURCHASEMANY2 = "/pm"
+SlashCmdList["PURCHASEMANY"] = function(msg)
+    if Settings and Settings.OpenToCategory then
+        Settings.OpenToCategory("PurchaseMany")
+    else
+        InterfaceOptionsFrame_OpenToCategory("PurchaseMany")
+        InterfaceOptionsFrame_OpenToCategory("PurchaseMany") -- Called twice due to Blizzard bug
+    end
+end

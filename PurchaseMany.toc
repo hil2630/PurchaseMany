@@ -1,8 +1,10 @@
 ## Interface: 110207
-## Title: PurchaseMany
-## Notes: Adds buttons to vendor items for bulk purchasing (5, 10, 20 items)
+## Title: |cFF4080FFPurchaseMany|r
+## Notes: Bulk purchase items from vendors with a single click! Right-click items to buy multiple.
 ## Author: Nairyana
 ## Version: 1.0.0
+## IconTexture: Interface\Icons\INV_Misc_Coin_02
+## Category: Vendors
 ## SavedVariables: PurchaseManyDB
 
 PurchaseMany.lua
